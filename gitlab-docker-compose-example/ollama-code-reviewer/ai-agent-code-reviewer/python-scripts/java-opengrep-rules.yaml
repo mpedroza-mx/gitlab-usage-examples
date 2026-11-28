@@ -1,0 +1,46 @@
+rules:
+  - id: sql-injection
+    patterns:
+      - pattern-either:
+          - pattern: |
+              sql = "..." + $QUERY_PARAMETER + "...";
+              $JDBC_TEMPLTATE.queryForList(sql);
+    message: |
+      Possible SQL Injection detected
+    languages: [java]
+    metadata:
+      category: security
+      cwe: CWE-89
+      remediation: |
+        Use parameterized queries, example: 
+        
+        String query = "SELECT account_balance FROM user_data WHERE user_name = ?";
+        PreparedStatement statement = connection.prepareStatement(query);
+        statement.setString(1, customerName);
+        ResultSet results = statement.executeQuery();
+      references:
+        - https://cheatsheetseries.owasp.org/cheatsheets/Query_Parameterization_Cheat_Sheet.html
+    severity: ERROR
+  - id: path-transversal
+    patterns:
+      - pattern-either:
+          - pattern: new File("..." + $FILE);
+          - pattern: new File("..." , $FILE);
+      - pattern-not: new File("..." + "...");
+    message: |
+      Possible Path Transversal detected
+    languages: [ java ]
+    metadata:
+      category: security
+      cwe: CWE-22
+      remediation: |
+        Validate the resolved path, example:
+
+        Path base = Path.of("/srv/uploads").toRealPath();
+        Path target = base.resolve(userPath).normalize();
+        if (!target.startsWith(base)) {
+          throw new SecurityException("Invalid path");
+        }
+      references:
+        - https://cheatsheetseries.owasp.org/cheatsheets/Path_Traversal_Prevention_Cheat_Sheet.html
+    severity: ERROR

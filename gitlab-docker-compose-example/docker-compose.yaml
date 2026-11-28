@@ -43,10 +43,30 @@ services:
     networks:
       - gitlab-network
 
+
+  ollama-code-reviewer:
+    build:
+      context: ./ollama-code-reviewer
+      args:
+        ARG_OLLAMA_MODEL: "qwen2.5-coder:7b"
+        ARG_CHECK_STYLE_JAR_FILE_PATH: "/opt/tools/checkstyle-14.4.0-all.jar"
+        ARG_OPENGREP_VERSION: "v2.1.0"
+    container_name: 'ollama-code-reviewer'
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+      - ./ollama-code-reviewer/ollama-workspace:/var/ollama-workspace:Z
+      - ./ollama-code-reviewer/ai-agent-code-reviewer/python-scripts:/opt/ai-agent-code-reviewer/python-scripts:Z
+    restart: unless-stopped
+    networks:
+      - gitlab-network
+
 volumes:
   gitlab-config:
   gitlab-logs:
   gitlab-data:
+  ollama_data:
 
 networks:
   gitlab-network:

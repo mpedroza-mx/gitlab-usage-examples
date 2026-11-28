@@ -1,0 +1,4 @@
+gitlab-docker-compose-example/ollama-code-reviewer/ollama-workspace/job-*
+gitlab-docker-compose-example/runner-config/.runner_system_id
+gitlab-docker-compose-example/registry-data
+.idea/*
